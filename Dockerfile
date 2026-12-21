@@ -16,7 +16,7 @@ ENV PAYLOAD_SECRET=build-time-placeholder
 ENV DATABASE_URL=postgres://user:pass@localhost:5432/placeholder
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--max-old-space-size=3072
-RUN npm run build
+RUN npx cross-env NODE_OPTIONS=--no-deprecation next build --experimental-build-mode compile
 
 FROM base AS runner
 WORKDIR /app
