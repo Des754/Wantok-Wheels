@@ -803,6 +803,22 @@ export interface Vehicle {
   steering: 'rhd' | 'lhd';
   color?: string | null;
   chassisNo?: string | null;
+  /**
+   * Example: YMM00561
+   */
+  refNo?: string | null;
+  modelCode?: string | null;
+  engineCode?: string | null;
+  grade?: string | null;
+  registrationMonth?: number | null;
+  drivetrain?: ('2wd' | '4wd') | null;
+  doors?: number | null;
+  seats?: number | null;
+  dimensions?: string | null;
+  /**
+   * Only visible to you. Never shown to customers.
+   */
+  sourceUrl?: string | null;
   auctionGrade?: string | null;
   destinationPort: 'port-moresby' | 'lae' | 'other';
   /**
@@ -1436,6 +1452,16 @@ export interface VehiclesSelect<T extends boolean = true> {
   steering?: T;
   color?: T;
   chassisNo?: T;
+  refNo?: T;
+  modelCode?: T;
+  engineCode?: T;
+  grade?: T;
+  registrationMonth?: T;
+  drivetrain?: T;
+  doors?: T;
+  seats?: T;
+  dimensions?: T;
+  sourceUrl?: T;
   auctionGrade?: T;
   destinationPort?: T;
   exciseTier?: T;
