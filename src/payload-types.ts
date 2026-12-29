@@ -115,11 +115,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'landed-cost-settings': LandedCostSetting;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'landed-cost-settings': LandedCostSettingsSelect<false> | LandedCostSettingsSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1886,6 +1888,24 @@ export interface LandedCostSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  businessName?: string | null;
+  tagline?: string | null;
+  logo?: (number | null) | Media;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  address?: string | null;
+  hours?: string | null;
+  facebookUrl?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1956,6 +1976,24 @@ export interface LandedCostSettingsSelect<T extends boolean = true> {
         safetyStickerPgk?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  businessName?: T;
+  tagline?: T;
+  logo?: T;
+  phone?: T;
+  whatsapp?: T;
+  email?: T;
+  address?: T;
+  hours?: T;
+  facebookUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

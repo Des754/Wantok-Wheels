@@ -12,6 +12,7 @@ import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
 import { Vehicles } from './collections/Vehicles'
 import { LandedCostSettings } from './globals/LandedCostSettings'
+import { SiteSettings } from './globals/SiteSettings'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
@@ -68,7 +69,7 @@ export default buildConfig({
   }),
   collections: [Pages, Posts, Media, Categories, Users, Vehicles],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, LandedCostSettings],
+  globals: [Header, Footer, LandedCostSettings, SiteSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
