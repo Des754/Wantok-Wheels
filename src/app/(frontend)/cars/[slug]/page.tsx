@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { VehicleGallery } from '@/components/VehicleGallery'
 import { LABELS, getSettings, kina, landedFor, photoUrls } from '@/utilities/vehicleView'
 
 export const dynamic = 'force-dynamic'
@@ -76,18 +77,7 @@ export default async function VehiclePage({ params }: Args) {
       <h1 className="text-3xl font-bold mt-2 mb-6">{v.title}</h1>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="grid gap-3">
-          {photos.length === 0 ? (
-            <div className="w-full aspect-[4/3] bg-muted flex items-center justify-center text-muted-foreground rounded-lg">
-              Photos coming soon
-            </div>
-          ) : (
-            photos.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={src} alt={`${v.title} photo ${i + 1}`} className="w-full rounded-lg" />
-            ))
-          )}
-        </div>
+        <VehicleGallery photos={photos} title={v.title} />
 
         <div className="grid gap-6 content-start">
           <div className="border border-border rounded-lg p-5 bg-card">
