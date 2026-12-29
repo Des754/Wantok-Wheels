@@ -831,6 +831,12 @@ export interface Vehicle {
   fobUsd: number;
   freightUsd: number;
   insuranceUsd: number;
+  listingType: 'stock' | 'link';
+  /**
+   * Public. Shown as a View original listing button. Only add links you have permission to list.
+   */
+  externalUrl?: string | null;
+  sourceName?: string | null;
   photos?:
     | {
         image: number | Media;
@@ -1468,6 +1474,9 @@ export interface VehiclesSelect<T extends boolean = true> {
   fobUsd?: T;
   freightUsd?: T;
   insuranceUsd?: T;
+  listingType?: T;
+  externalUrl?: T;
+  sourceName?: T;
   photos?:
     | T
     | {

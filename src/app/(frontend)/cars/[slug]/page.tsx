@@ -123,6 +123,23 @@ export default async function VehiclePage({ params }: Args) {
             </dl>
           </div>
 
+          {v.listingType === 'link' && v.externalUrl && /^https?:\/\//i.test(v.externalUrl) && (
+            <div className="border border-border rounded-lg p-5">
+              <p className="text-sm mb-3">
+                This car is listed by {v.sourceName || 'the seller'}. We show the full landed cost here.
+                The seller page has the latest photos and availability.
+              </p>
+              <a
+                href={v.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-block rounded-md bg-primary text-primary-foreground px-4 py-2 font-medium"
+              >
+                View original listing ↗
+              </a>
+            </div>
+          )}
+
           {v.description && <p className="whitespace-pre-line">{v.description}</p>}
         </div>
       </div>

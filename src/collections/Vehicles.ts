@@ -184,6 +184,33 @@ export const Vehicles: CollectionConfig = {
     { name: 'freightUsd', type: 'number', required: true, min: 0, label: 'Freight to PNG (US$)' },
     { name: 'insuranceUsd', type: 'number', required: true, min: 0, defaultValue: 270, label: 'Marine insurance (US$)' },
     {
+      name: 'listingType',
+      type: 'select',
+      required: true,
+      defaultValue: 'stock',
+      label: 'Listing type',
+      admin: { position: 'sidebar' },
+      options: [
+        { label: 'Our stock / ordered through us', value: 'stock' },
+        { label: 'Link listing (seller website)', value: 'link' },
+      ],
+    },
+    {
+      name: 'externalUrl',
+      type: 'text',
+      label: 'Link to the seller listing',
+      admin: {
+        description: 'Public. Shown as a View original listing button. Only add links you have permission to list.',
+        condition: (data) => data?.listingType === 'link',
+      },
+    },
+    {
+      name: 'sourceName',
+      type: 'text',
+      label: 'Seller / exporter name',
+      admin: { condition: (data) => data?.listingType === 'link' },
+    },
+    {
       name: 'photos',
       type: 'array',
       labels: { singular: 'Photo', plural: 'Photos' },

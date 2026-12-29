@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { calculateLandedCost, type ExciseTier } from '@/utilities/landedCost'
 import { getRegistrationFees, getSettings, kina } from '@/utilities/vehicleView'
+import { ListingAssistant } from '@/components/ListingAssistant'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Landed cost calculator | Wantok Wheels' }
@@ -49,8 +50,15 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
   const insurance = insuranceRaw ? num(insuranceRaw) : DEFAULT_INSURANCE_USD
   const safeLink = /^https?:\/\//i.test(link) ? link : ''
 
+  const ai = one(sp.ai) === '1'
+  const missing = one(sp.missing).split(',').map((m) => m.trim()).filter(Boolean)
+  const noType = !['fob', 'cnf', 'cif'].includes(one(sp.type))
+  const noBody = !BODY_TYPES.some(([v]) => v === one(sp.body))
+  const noSteer = one(sp.steer) !== 'rhd' && one(sp.steer) !== 'lhd'
+  const flag = (miss: boolean) => (ai && miss ? ' border-amber-500 ring-1 ring-amber-500' : '')
+
   let c: ReturnType<typeof calculateLandedCost> | null = null
-  if (price > 0 && cc > 0) {
+  if (price > 0 && cc > 0 && !(ai && (noType || noBody || noSteer))) {
     const payload = await getPayload({ config: configPromise })
     const settings = await getSettings(payload)
     const fees = await getRegistrationFees(payload, settings)
@@ -96,6 +104,19 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
         the end.
       </p>
 
+      <ListingAssistant />
+
+      {ai && (
+        <div className="mb-4 rounded-md border border-border p-4 text-sm bg-card">
+          <p className="font-semibold">We read the listing for you.</p>
+          <p>
+            Please check every figure against the seller page before you rely on it. Fields outlined
+            in orange still need your input.
+            {missing.length > 0 ? ` Still needed or to check: ${missing.join('; ')}.` : ''}
+          </p>
+        </div>
+      )}
+
       <form method="get" className="grid gap-4 border border-border rounded-lg p-5 bg-card">
         <label className="grid gap-1 text-sm">
           Link to the car (optional)
@@ -104,7 +125,15 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">
             Price quoted by the seller
-            <select name="type" defaultValue={type} className={field}>
+            <select
+              name="type"
+              required
+              defaultValue={ai && noType ? '' : type}
+              className={field + flag(noType)}
+            >
+              <option value="" disabled>
+                Please choose
+              </option>
               <option value="fob">FOB (car only, Japan port)</option>
               <option value="cnf">C&amp;F (car + freight to PNG)</option>
               <option value="cif">CIF (car + freight + insurance)</option>
@@ -112,7 +141,13 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
           </label>
           <label className="grid gap-1 text-sm">
             Price (US$)
-            <input name="price" inputMode="decimal" defaultValue={price || ''} required className={field} />
+            <input
+              name="price"
+              inputMode="decimal"
+              defaultValue={price || ''}
+              required
+              className={field + flag(price === 0)}
+            />
           </label>
           {type === 'fob' && (
             <label className="grid gap-1 text-sm">
@@ -128,11 +163,25 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
           )}
           <label className="grid gap-1 text-sm">
             Engine size (cc)
-            <input name="cc" inputMode="numeric" defaultValue={cc || ''} required className={field} />
+            <input
+              name="cc"
+              inputMode="numeric"
+              defaultValue={cc || ''}
+              required
+              className={field + flag(cc === 0)}
+            />
           </label>
           <label className="grid gap-1 text-sm">
             Vehicle type
-            <select name="body" defaultValue={body} className={field}>
+            <select
+              name="body"
+              required
+              defaultValue={ai && noBody ? '' : body}
+              className={field + flag(noBody)}
+            >
+              <option value="" disabled>
+                Please choose
+              </option>
               {BODY_TYPES.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -142,15 +191,33 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
           </label>
           <label className="grid gap-1 text-sm">
             Seats
-            <input name="seats" inputMode="numeric" defaultValue={seats || ''} className={field} />
+            <input
+              name="seats"
+              inputMode="numeric"
+              defaultValue={seats || ''}
+              className={field + flag(seats === 0)}
+            />
           </label>
           <label className="grid gap-1 text-sm">
             Year of manufacture or registration
-            <input name="year" inputMode="numeric" defaultValue={year || ''} className={field} />
+            <input
+              name="year"
+              inputMode="numeric"
+              defaultValue={year || ''}
+              className={field + flag(year === 0)}
+            />
           </label>
           <label className="grid gap-1 text-sm">
             Steering
-            <select name="steer" defaultValue={steer} className={field}>
+            <select
+              name="steer"
+              required
+              defaultValue={ai && noSteer ? '' : steer}
+              className={field + flag(noSteer)}
+            >
+              <option value="" disabled>
+                Please choose
+              </option>
               <option value="rhd">Right-hand drive</option>
               <option value="lhd">Left-hand drive</option>
             </select>
