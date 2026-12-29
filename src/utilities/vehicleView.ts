@@ -25,7 +25,12 @@ type VehicleCostFields = {
   exciseTier?: string | null
 }
 
-export function landedFor(v: VehicleCostFields, s: LandedCostSettingsValues) {
+export function landedFor(
+  v: VehicleCostFields,
+  s: LandedCostSettingsValues,
+  fee?: { registration: number; sticker: number },
+) {
+  const used = fee ? { ...s, mvilRegistrationPgk: fee.registration, safetyStickerPgk: fee.sticker } : s
   return calculateLandedCost(
     {
       fobUsd: v.fobUsd,
@@ -33,7 +38,7 @@ export function landedFor(v: VehicleCostFields, s: LandedCostSettingsValues) {
       insuranceUsd: v.insuranceUsd ?? 0,
       exciseTier: ((v.exciseTier as ExciseTier) || 'standard') as ExciseTier,
     },
-    s,
+    used,
   )
 }
 
@@ -61,4 +66,25 @@ export const LABELS: Record<string, string> = {
   'port-moresby': 'Port Moresby',
   lae: 'Lae',
   other: 'Other',
+}
+
+export type RegFee = { registration: number; sticker: number }
+
+export async function getRegistrationFees(
+  payload: Payload,
+  fallback: LandedCostSettingsValues,
+): Promise<Record<string, RegFee>> {
+  const g = (await payload.findGlobal({ slug: 'landed-cost-settings' })) as unknown as {
+    registrationFees?: { vehicleType?: string; mvilRegistrationPgk?: number; safetyStickerPgk?: number }[]
+  }
+  const out: Record<string, RegFee> = {}
+  for (const r of g.registrationFees ?? []) {
+    if (r.vehicleType) {
+      out[r.vehicleType] = {
+        registration: r.mvilRegistrationPgk ?? fallback.mvilRegistrationPgk,
+        sticker: r.safetyStickerPgk ?? fallback.safetyStickerPgk,
+      }
+    }
+  }
+  return out
 }

@@ -59,12 +59,13 @@ export function calculateLandedCost(input: LandedCostInput, s: LandedCostSetting
   const customsEntryFeePgk = s.customsEntryFeePgk
   const customsTotalPgk = round2(excisePgk + gstPgk + customsEntryFeePgk)
 
-  const clearanceTotalPgk = round2(
-    s.brokeragePgk + s.quarantinePgk + s.wharfHandlingPgk + s.safetyStickerPgk + s.mvilRegistrationPgk,
-  )
+  const clearanceTotalPgk = round2(s.brokeragePgk + s.quarantinePgk + s.wharfHandlingPgk)
   const subtotalPgk = round2(cifPgk + customsTotalPgk + clearanceTotalPgk)
   const serviceFeePgk = round2((subtotalPgk * s.markupPercent) / 100)
-  const totalPgk = round2(subtotalPgk + serviceFeePgk)
+  const payUsPgk = round2(subtotalPgk + serviceFeePgk)
+  // Registration and safety sticker are paid by the owner directly. No service fee is added to them.
+  const ownerPaidPgk = round2(s.safetyStickerPgk + s.mvilRegistrationPgk)
+  const totalPgk = round2(payUsPgk + ownerPaidPgk)
 
   return {
     exchangeRate: s.exchangeRate,
@@ -87,6 +88,8 @@ export function calculateLandedCost(input: LandedCostInput, s: LandedCostSetting
     mvilRegistrationPgk: s.mvilRegistrationPgk,
     clearanceTotalPgk,
     serviceFeePgk,
+    payUsPgk,
+    ownerPaidPgk,
     totalPgk,
     isEstimate: true,
   }

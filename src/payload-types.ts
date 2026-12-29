@@ -1861,6 +1861,17 @@ export interface LandedCostSetting {
    * Added on top of the landed cost. Customers see it as a "service fee" line.
    */
   markupPercent: number;
+  /**
+   * PLACEHOLDERS. Replace with the real amounts from MVIL for each vehicle type.
+   */
+  registrationFees?:
+    | {
+        vehicleType: 'sedan' | 'hatchback' | 'wagon' | 'suv' | 'pickup' | 'van' | 'truck' | 'bus';
+        mvilRegistrationPgk: number;
+        safetyStickerPgk: number;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1928,6 +1939,14 @@ export interface LandedCostSettingsSelect<T extends boolean = true> {
   safetyStickerPgk?: T;
   mvilRegistrationPgk?: T;
   markupPercent?: T;
+  registrationFees?:
+    | T
+    | {
+        vehicleType?: T;
+        mvilRegistrationPgk?: T;
+        safetyStickerPgk?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

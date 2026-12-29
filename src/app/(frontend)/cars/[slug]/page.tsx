@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { VehicleGallery } from '@/components/VehicleGallery'
-import { LABELS, getSettings, kina, landedFor, photoUrls } from '@/utilities/vehicleView'
+import { LABELS, getRegistrationFees, getSettings, kina, landedFor, photoUrls } from '@/utilities/vehicleView'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +32,8 @@ export default async function VehiclePage({ params }: Args) {
   if (!v) notFound()
 
   const settings = await getSettings(payload)
-  const c = landedFor(v, settings)
+  const fees = await getRegistrationFees(payload, settings)
+  const c = landedFor(v, settings, v.bodyType ? fees[v.bodyType] : undefined)
   const photos = photoUrls(v.photos)
 
   const specs: [string, string | number | null | undefined][] = [
@@ -64,9 +65,10 @@ export default async function VehiclePage({ params }: Args) {
     ['Customs broker fee', kina(c.brokeragePgk)],
     ['Quarantine', kina(c.quarantinePgk)],
     ['Wharf handling', kina(c.wharfHandlingPgk)],
-    ['Safety inspection and sticker', kina(c.safetyStickerPgk)],
-    ['MVIL registration', kina(c.mvilRegistrationPgk)],
     ['Our service fee', kina(c.serviceFeePgk)],
+    ['Total for import and clearance', kina(c.payUsPgk), true],
+    ['MVIL registration (you pay MVIL directly)', kina(c.mvilRegistrationPgk)],
+    ['Safety inspection and sticker (you pay directly)', kina(c.safetyStickerPgk)],
   ]
 
   return (
@@ -84,7 +86,7 @@ export default async function VehiclePage({ params }: Args) {
             <p className="text-sm text-muted-foreground">Estimated drive-away price</p>
             <p className="text-4xl font-bold">{kina(c.totalPgk)}</p>
             <p className="text-sm text-muted-foreground mt-1">
-              Delivered, cleared and registered in PNG. Estimate based on an exchange rate of K
+              Total anticipated cost to import and register in PNG. Estimate based on an exchange rate of K
               {c.exchangeRate.toFixed(2)} per US$1.
             </p>
             <table className="w-full mt-4 text-sm">
