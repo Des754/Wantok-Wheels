@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    vehicles: Vehicle;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -112,10 +114,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'landed-cost-settings': LandedCostSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'landed-cost-settings': LandedCostSettingsSelect<false> | LandedCostSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -775,6 +779,66 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vehicles".
+ */
+export interface Vehicle {
+  id: number;
+  /**
+   * Example: 2018 Toyota Hilux Double Cab
+   */
+  title: string;
+  /**
+   * Created automatically from the title.
+   */
+  slug?: string | null;
+  status: 'available' | 'reserved' | 'sold';
+  make: string;
+  model: string;
+  year: number;
+  mileageKm?: number | null;
+  engineCc: number;
+  bodyType?: ('sedan' | 'hatchback' | 'suv' | 'wagon' | 'pickup' | 'van' | 'truck' | 'bus') | null;
+  transmission?: ('automatic' | 'manual' | 'cvt') | null;
+  fuel?: ('petrol' | 'diesel' | 'hybrid' | 'electric') | null;
+  steering: 'rhd' | 'lhd';
+  color?: string | null;
+  chassisNo?: string | null;
+  auctionGrade?: string | null;
+  destinationPort: 'port-moresby' | 'lae' | 'other';
+  /**
+   * Ask your customs broker which tier applies to this engine size.
+   */
+  exciseTier: 'standard' | 'large' | 'highEnd' | 'luxury';
+  /**
+   * Price in Japan, before shipping.
+   */
+  fobUsd: number;
+  freightUsd: number;
+  insuranceUsd: number;
+  photos?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  description?: string | null;
+  /**
+   * Calculated from the fields above and the Landed cost settings. Not stored.
+   */
+  landed?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -982,6 +1046,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'vehicles';
+        value: number | Vehicle;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1351,6 +1419,42 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vehicles_select".
+ */
+export interface VehiclesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  status?: T;
+  make?: T;
+  model?: T;
+  year?: T;
+  mileageKm?: T;
+  engineCc?: T;
+  bodyType?: T;
+  transmission?: T;
+  fuel?: T;
+  steering?: T;
+  color?: T;
+  chassisNo?: T;
+  auctionGrade?: T;
+  destinationPort?: T;
+  exciseTier?: T;
+  fobUsd?: T;
+  freightUsd?: T;
+  insuranceUsd?: T;
+  photos?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  description?: T;
+  landed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -1684,6 +1788,58 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landed-cost-settings".
+ */
+export interface LandedCostSetting {
+  id: number;
+  /**
+   * BSP TT Sell rate plus a 2-3% safety buffer.
+   */
+  exchangeRate: number;
+  /**
+   * Percent of CIF. Confirm with your customs broker.
+   */
+  exciseStandard: number;
+  /**
+   * Percent of CIF.
+   */
+  exciseLarge: number;
+  /**
+   * Percent of CIF.
+   */
+  exciseHighEnd: number;
+  /**
+   * Percent of CIF.
+   */
+  exciseLuxury: number;
+  /**
+   * Charged on CIF plus excise.
+   */
+  gstPercent: number;
+  /**
+   * Fixed fee per vehicle.
+   */
+  customsEntryFeePgk: number;
+  /**
+   * Licensed customs broker fee.
+   */
+  brokeragePgk: number;
+  quarantinePgk: number;
+  wharfHandlingPgk: number;
+  safetyStickerPgk: number;
+  /**
+   * Registration and CTP with Motor Vehicles Insurance Limited.
+   */
+  mvilRegistrationPgk: number;
+  /**
+   * Added on top of the landed cost. Customers see it as a "service fee" line.
+   */
+  markupPercent: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1724,6 +1880,28 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landed-cost-settings_select".
+ */
+export interface LandedCostSettingsSelect<T extends boolean = true> {
+  exchangeRate?: T;
+  exciseStandard?: T;
+  exciseLarge?: T;
+  exciseHighEnd?: T;
+  exciseLuxury?: T;
+  gstPercent?: T;
+  customsEntryFeePgk?: T;
+  brokeragePgk?: T;
+  quarantinePgk?: T;
+  wharfHandlingPgk?: T;
+  safetyStickerPgk?: T;
+  mvilRegistrationPgk?: T;
+  markupPercent?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
