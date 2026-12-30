@@ -73,6 +73,7 @@ export interface Config {
     categories: Category;
     users: User;
     vehicles: Vehicle;
+    customers: Customer;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -96,6 +97,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     vehicles: VehiclesSelect<false> | VehiclesSelect<true>;
+    customers: CustomersSelect<false> | CustomersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -862,6 +864,30 @@ export interface Vehicle {
   createdAt: string;
 }
 /**
+ * People who signed up on the website. To block someone, set Status to Suspended. To log someone out everywhere, add 1 to Session version.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers".
+ */
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  whatsapp: string;
+  status: 'active' | 'suspended';
+  passwordHash: string;
+  /**
+   * Add 1 to log this customer out on every device.
+   */
+  sessionVersion: number;
+  failedLogins?: number | null;
+  lockedUntil?: string | null;
+  lastLoginAt?: string | null;
+  termsAcceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1074,6 +1100,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'vehicles';
         value: number | Vehicle;
+      } | null)
+    | ({
+        relationTo: 'customers';
+        value: number | Customer;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1487,6 +1517,24 @@ export interface VehiclesSelect<T extends boolean = true> {
       };
   description?: T;
   landed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers_select".
+ */
+export interface CustomersSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  whatsapp?: T;
+  status?: T;
+  passwordHash?: T;
+  sessionVersion?: T;
+  failedLogins?: T;
+  lockedUntil?: T;
+  lastLoginAt?: T;
+  termsAcceptedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

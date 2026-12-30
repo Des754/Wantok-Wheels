@@ -222,3 +222,51 @@ html[data-theme='dark'],
 html[data-theme='light'] {
   opacity: initial;
 }
+
+/* ---- Wantok Wheels brand ---- */
+:root {
+  --brand-navy: oklch(27.7% 0.084 253deg);
+  --brand-orange: oklch(76.8% 0.171 65deg);
+  --heading: var(--brand-navy);
+  --primary: var(--brand-navy);
+  --primary-foreground: oklch(99% 0 0deg);
+  --accent: oklch(95.5% 0.05 75deg);
+  --accent-foreground: var(--brand-navy);
+  --ring: var(--brand-orange);
+  --sidebar-primary: var(--brand-navy);
+}
+
+[data-theme='dark'] {
+  --heading: oklch(98.5% 0 0deg);
+  --primary: var(--brand-orange);
+  --primary-foreground: oklch(20% 0.06 255deg);
+  --ring: var(--brand-orange);
+  --sidebar-primary: var(--brand-orange);
+}
+
+@theme inline {
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-orange: var(--brand-orange);
+}
+
+@theme {
+  --font-heading: 'Chakra Petch', var(--font-geist-sans), sans-serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: 0.01em;
+  }
+}
+
+footer {
+  border-top: 4px solid var(--brand-orange);
+}

@@ -10,6 +10,7 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
+import { Customers } from './collections/Customers'
 import { Vehicles } from './collections/Vehicles'
 import { LandedCostSettings } from './globals/LandedCostSettings'
 import { SiteSettings } from './globals/SiteSettings'
@@ -67,7 +68,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Vehicles],
+  collections: [Pages, Posts, Media, Categories, Users, Vehicles, Customers],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, LandedCostSettings, SiteSettings],
   plugins,

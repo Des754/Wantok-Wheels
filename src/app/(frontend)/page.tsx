@@ -44,12 +44,12 @@ const reasons: [string, string][] = [
 export default function HomePage() {
   return (
     <>
-      <section className="bg-[#0b2a5b] text-white">
+      <section className="bg-[#012850] text-white">
         <div className="container py-16 md:py-24 max-w-4xl">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#f7941d] mb-3">
+          <p className="text-sm font-semibold uppercase tracking-widest text-[#fc9905] mb-3">
             Wantok Wheels
           </p>
-          <h1 className="text-4xl md:text-5xl font-bold leading-tight">
+          <h1 className="text-4xl md:text-5xl font-bold leading-tight text-white">
             Japanese used cars for Papua New Guinea, with the full cost shown in kina.
           </h1>
           <p className="mt-5 text-lg text-white/80 max-w-2xl">
@@ -59,7 +59,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/cars"
-              className="rounded-md bg-[#f7941d] text-black px-5 py-3 font-semibold hover:opacity-90"
+              className="rounded-md bg-[#fc9905] text-black px-5 py-3 font-semibold hover:opacity-90"
             >
               Browse cars
             </Link>

@@ -14,6 +14,7 @@ const LINKS: [string, string][] = [
   ['Stay safe', '/stay-safe'],
   ['FAQ', '/faq'],
   ['Contact', '/contact'],
+  ['My account', '/account'],
 ]
 
 export async function Footer() {
