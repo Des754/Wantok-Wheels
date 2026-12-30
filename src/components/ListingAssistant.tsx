@@ -30,13 +30,17 @@ export function ListingAssistant() {
     setError('')
     const value = text.trim()
     if (!value && !file) {
-      setError('Paste a link or the listing text, or upload a screenshot or PDF.')
+      setError('Paste the listing text, or upload a screenshot or PDF.')
+      return
+    }
+    if (isUrl(value)) {
+      setError('Please paste the listing text, not a link. Put the link in the "Link to the car" box below.')
       return
     }
     setBusy(true)
     try {
       const fd = new FormData()
-      if (value) fd.append(isUrl(value) ? 'url' : 'text', value)
+      if (value) fd.append('text', value)
       if (file) fd.append('file', file)
       const res = await fetch('/listing-extract', { method: 'POST', body: fd })
       const data = (await res.json()) as Result
@@ -45,7 +49,6 @@ export function ListingAssistant() {
         return
       }
       const q = new URLSearchParams()
-      if (isUrl(value)) q.set('link', value.trim())
       if (data.type) q.set('type', data.type)
       if (data.price) q.set('price', String(data.price))
       if (data.cc) q.set('cc', String(data.cc))
@@ -71,15 +74,14 @@ export function ListingAssistant() {
     <form onSubmit={submit} className="grid gap-3 border border-border rounded-lg p-5 bg-card mb-6">
       <h2 className="font-semibold">Let us read the listing for you</h2>
       <p className="text-sm text-muted-foreground">
-        Paste the link or the listing text, or upload a screenshot or PDF from the seller. We fill in
-        the form below, and you check the figures. Some sites block automatic reading, so a
-        screenshot always works.
+        Paste the listing text, or upload a screenshot or PDF from the seller. We fill in the form
+        below, and you check the figures.
       </p>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={3}
-        placeholder="https://... or paste the listing text here"
+        placeholder="Paste the listing text here"
         className={field}
       />
       <input
