@@ -77,29 +77,50 @@ export type MvilEstimate = {
   ctp: number
   registration: number
   total: number
+  estimated?: boolean
 }
 
 // Same steps as MVIL's quote: base premium + 1% insurance levy + 5% RTA levy, then 10% GST, final CTP to the nearest 10 toea.
-export function mvilEstimate(make: string, model: string, use: string): MvilEstimate | null {
-  const q = findQuote(make, model, use)
-  if (!q) return null
-  const base = q[3]
+export function ctpFromBase(base: number) {
   const insuranceLevy = r2(base * 0.01)
   const rtaLevy = r2(base * 0.05)
   const basePrice = r2(base + insuranceLevy + rtaLevy)
   const gst = r2(basePrice * 0.1)
   const ctp = Math.round((basePrice + gst) * 10) / 10
+  return { basePremium: base, insuranceLevy, rtaLevy, basePrice, gst, ctp }
+}
+
+export function mvilEstimate(make: string, model: string, use: string): MvilEstimate | null {
+  const q = findQuote(make, model, use)
+  if (!q) return null
+  const parts = ctpFromBase(q[3])
   const registration = q[4]
-  return {
-    basePremium: base,
-    insuranceLevy,
-    rtaLevy,
-    basePrice,
-    gst,
-    ctp,
-    registration,
-    total: r2(ctp + registration),
-  }
+  return { ...parts, registration, total: r2(parts.ctp + registration) }
+}
+
+// Base premiums by vehicle type and use, taken from MVIL quotes for similar vehicles. Used only when the model is not in the quote list.
+// SUVs use the larger-vehicle premium, so the estimate errs on the high side.
+const CAR = { private: 593.85, business: 532, religious: 593.85, rental: 810.3, taxi: 810.3, ambulance: 593.85, pmv: 2974.95 }
+const SUV = { private: 810.3, business: 964.9, religious: 810.3, rental: 810.3, taxi: 810.3, ambulance: 593.85, pmv: 2974.95 }
+const UTE = { private: 810.3, business: 964.9, religious: 964.9, rental: 810.3, taxi: 810.3, ambulance: 593.85, pmv: 2974.95 }
+const BIG = { private: 964.9, business: 1212.3, pmv: 2974.95 }
+
+const FALLBACK: Record<string, Record<string, number>> = {
+  sedan: CAR,
+  hatchback: CAR,
+  wagon: CAR,
+  suv: SUV,
+  pickup: UTE,
+  van: BIG,
+  truck: BIG,
+  bus: BIG,
+}
+
+export function fallbackCtp(body: string, use: string): MvilEstimate | null {
+  const base = FALLBACK[body]?.[use]
+  if (base === undefined) return null
+  const parts = ctpFromBase(base)
+  return { ...parts, registration: 0, total: parts.ctp, estimated: true }
 }
 
 // RTA registration fee by gross vehicle weight: Road Traffic (Fees and Charges) Regulation 2017, Schedule 1, item 8 (from 1 June 2018).

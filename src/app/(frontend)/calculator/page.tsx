@@ -3,6 +3,14 @@ import { getPayload } from 'payload'
 import { calculateLandedCost, type ExciseTier } from '@/utilities/landedCost'
 import { getRegistrationFees, getSettings, kina } from '@/utilities/vehicleView'
 import { ListingAssistant } from '@/components/ListingAssistant'
+import { CtpPicker } from '@/components/CtpPicker'
+import {
+  GVW_MAX_KG,
+  GVW_MIN_KG,
+  fallbackCtp,
+  mvilEstimate,
+  registrationFromGvw,
+} from '@/utilities/mvilRegistration'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Landed cost calculator | Wantok Wheels' }
@@ -44,6 +52,10 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
   const cc = num(one(sp.cc))
   const seats = num(one(sp.seats))
   const year = num(one(sp.year))
+  const make = one(sp.make).trim()
+  const model = one(sp.model).trim()
+  const useCode = one(sp.use).trim() || 'private'
+  const gvw = num(one(sp.gvw))
   const freightRaw = one(sp.freight).trim()
   const insuranceRaw = one(sp.insurance).trim()
   const freight = freightRaw ? num(freightRaw) : DEFAULT_FREIGHT_USD
@@ -57,8 +69,17 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
   const noSteer = one(sp.steer) !== 'rhd' && one(sp.steer) !== 'lhd'
   const flag = (miss: boolean) => (ai && miss ? ' border-amber-500 ring-1 ring-amber-500' : '')
 
+  const gvwBand = registrationFromGvw(gvw)
+  const ctpInfo =
+    make === 'OTHER'
+      ? fallbackCtp(body, useCode)
+      : make && model
+        ? mvilEstimate(make, model, useCode)
+        : null
+  const regInfo = gvwBand && ctpInfo ? { ctp: ctpInfo.ctp, registration: gvwBand.fee } : null
+
   let c: ReturnType<typeof calculateLandedCost> | null = null
-  if (price > 0 && cc > 0 && !(ai && (noType || noBody || noSteer))) {
+  if (price > 0 && cc > 0 && regInfo && !(ai && (noType || noBody || noSteer))) {
     const payload = await getPayload({ config: configPromise })
     const settings = await getSettings(payload)
     const fees = await getRegistrationFees(payload, settings)
@@ -70,7 +91,7 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
         insuranceUsd: type === 'cif' ? 0 : insurance,
         exciseTier: tierFor(cc),
       },
-      { ...settings, mvilRegistrationPgk: fee.registration, safetyStickerPgk: fee.sticker },
+      { ...settings, mvilRegistrationPgk: regInfo.ctp + regInfo.registration, safetyStickerPgk: fee.sticker },
     )
   }
 
@@ -87,7 +108,8 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
         ['Wharf handling', kina(c.wharfHandlingPgk)],
         ['Our service fee', kina(c.serviceFeePgk)],
         ['Total for import and clearance', kina(c.payUsPgk), true],
-        ['MVIL registration (you pay MVIL directly)', kina(c.mvilRegistrationPgk)],
+        ['CTP insurance (you pay MVIL directly)', kina(regInfo?.ctp ?? 0)],
+        ['Registration, by gross vehicle weight (you pay directly)', kina(regInfo?.registration ?? 0)],
         ['Safety inspection and sticker (you pay directly)', kina(c.safetyStickerPgk)],
       ]
     : []
@@ -207,6 +229,30 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
               className={field + flag(year === 0)}
             />
           </label>
+          <CtpPicker
+            defaultMake={make}
+            defaultModel={model}
+            defaultUse={useCode}
+            flagged={ai && (!make || (make !== 'OTHER' && !model))}
+          />
+          <label className="grid gap-1 text-sm">
+            Gross vehicle weight (kg)
+            <input
+              name="gvw"
+              type="number"
+              inputMode="numeric"
+              min={GVW_MIN_KG}
+              max={GVW_MAX_KG}
+              placeholder="For example 2810"
+              defaultValue={gvw || ''}
+              required
+              className={field + flag(gvw === 0)}
+            />
+            <span className="text-xs text-muted-foreground">
+              Needed to work out registration. Find it on the Japanese export certificate, the compliance
+              plate or the seller&apos;s specification sheet.
+            </span>
+          </label>
           <label className="grid gap-1 text-sm">
             Steering
             <select
@@ -227,6 +273,14 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
           Calculate total cost
         </button>
       </form>
+
+      {!c && price > 0 && cc > 0 && !regInfo && (
+        <p className="mt-6 text-sm rounded-md border border-border p-4 bg-card">
+          To finish the estimate, enter the gross vehicle weight in kg ({GVW_MIN_KG} to {GVW_MAX_KG}) and
+          choose the make, model and use. They are needed to work out CTP insurance and registration. If
+          your vehicle is heavier, ask the Road Traffic Authority for the registration fee.
+        </p>
+      )}
 
       {c && (
         <div className="mt-8 border border-border rounded-lg p-5 bg-card">
@@ -263,6 +317,18 @@ export default async function CalculatorPage({ searchParams }: { searchParams: S
             Registration and the safety sticker are the final steps, which you complete yourself. We
             show them so there are no surprises, and we add no fee to them.
           </p>
+          {gvwBand && ctpInfo && (
+            <p className="text-sm mt-3">
+              CTP and registration are paid by the owner. Registration is worked out from the gross
+              vehicle weight ({gvw.toLocaleString('en-US')} kg: {gvwBand.label}).
+              {ctpInfo.estimated
+                ? ' CTP is an estimate for this type of vehicle, because the model is not in the MVIL quote list.'
+                : ''}
+              {!ctpInfo.estimated && ctpInfo.registration !== gvwBand.fee
+                ? ` MVIL's online quote for this model and use shows registration of ${kina(ctpInfo.registration)}, so please confirm the exact amount with MVIL.`
+                : ''}
+            </p>
+          )}
           {tooOld && (
             <p className="text-sm mt-3">
               Note: this car is more than 10 years old. Age limits may apply to imports, and we will
