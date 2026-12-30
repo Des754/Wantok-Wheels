@@ -209,17 +209,22 @@ export default function ImportGuidePage() {
 
       <section className="mb-10">
         <h2 className="text-2xl font-semibold mb-3">Five mistakes that cost buyers money</h2>
-        <div className="grid gap-3">
-          {mistakes.map(([title, story]) => (
-            <div key={title} className="border border-border rounded-lg p-4">
-              <h3 className="font-semibold">{title}</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                <span className="font-medium text-foreground">Example: </span>
-                {story}
-              </p>
-            </div>
+        <ol className="grid gap-4">
+          {mistakes.map(([title, story], i) => (
+            <li key={title} className="flex gap-4 border border-border rounded-lg p-4 bg-card">
+              <span className="shrink-0 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  <span className="font-medium text-foreground">Example: </span>
+                  {story}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
         <p className="mt-3 text-xs text-muted-foreground">
           These stories are illustrative examples with invented names. They are not real customers.
         </p>
